@@ -1,0 +1,289 @@
+import tkinter as tk
+from tkinter import ttk
+from tkinter.messagebox import showinfo
+import json
+import random
+
+root = tk.Tk()
+root.title('MessageBox')
+root.resizable(False, False)
+root.geometry('600x300')
+root.rowconfigure(2, weight=1)
+root.attributes("-fullscreen", True)
+
+atvertais_jautajums = 0
+tests = 0
+atbildetu_uzd_daudzums = 0
+
+def clear_ui():
+    for widgets in root.winfo_children():
+        widgets.destroy()
+
+# ---------------- JSON un matrix kkads voodoo (neaiztikt) ----------------
+try:
+    with open("data.json", "r") as f:
+        matrix = json.load(f)
+except:
+    matrix = [
+        ["jautajums 1", 
+         "paskaidrojums 1",
+         "atbilde 1 IEVADI PAREIZO",
+         "atbilde 1 IEVADI NEPAREIZO 1",
+         "atbilde 1 IEVADI NEPAREIZO 2"]
+    ]
+
+#buffer_jautajuma_str = tk.StringVar(root, "?")
+#buffer_paskaidrojuma_str = tk.StringVar(root, "!")
+#buffer_atbilde_viens_str = tk.StringVar(root, "1")
+#buffer_atbilde_divi_str = tk.StringVar(root, "2")
+#buffer_atbilde_tris_str = tk.StringVar(root, "3")
+
+#@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+def sakt_testu():
+    global tests
+    save_matrix()
+    clear_ui()
+    testaUI()
+
+def ieprieksejais_jautajums():
+    save_matrix()
+    global atvertais_jautajums
+    if atvertais_jautajums != 0:
+        atvertais_jautajums -= 1
+        ievadit_tekstu_ievades()
+
+def dzest_jautajumu():
+    global atvertais_jautajums
+    if len(matrix) <= 1:
+        return
+    del matrix[atvertais_jautajums]
+    if atvertais_jautajums >= len(matrix):
+        atvertais_jautajums = len(matrix) - 1
+    ievadit_tekstu_ievades()
+
+def nakosais_jautajums():
+    save_matrix()
+    global atvertais_jautajums
+    if atvertais_jautajums != len(matrix) - 1:
+        atvertais_jautajums += 1
+        ievadit_tekstu_ievades()
+
+def veidot_jaunu_jautajumu():
+    save_matrix()
+    global atvertais_jautajums
+    atvertais_jautajums = len(matrix)
+    jaunais_jaut = [
+        f"Ievadi jautājumu" , 
+        f"Ievadi paskaidrojumu (ja nepieciešams)",
+        f"IEVADI PAREIZU ATBILDI",
+        f"IEVADI NEPAREIZU ATBILDI",
+        f"IEVADI NEPAREIZU ATBILDI"]
+    matrix.append(jaunais_jaut)
+    ievadit_tekstu_ievades()
+
+def editora_ui():
+    global jautajuma_ievade, jautajuma_paskaidrojums
+    global atbildes_viens_ievade, atbildes_divi_ievade, atbildes_tris_ievade
+
+    jautajuma_ievade = tk.Text(root, width=85, height=21, font=("Arial", 14), wrap="word")
+    jautajuma_ievade.place(x=20, y=30)
+
+    jautajuma_paskaidrojums = tk.Text(root, width=40, height=33, font=("Arial", 14), wrap="word")
+    jautajuma_paskaidrojums.place(x=1000, y=30)
+
+    atbildes_viens_ievade = tk.Text(root, bg='light green', width=25, height=10, font=("Arial", 14), wrap="word")
+    atbildes_viens_ievade.place(x=20, y=535)
+
+    atbildes_divi_ievade = tk.Text(root, bg='crimson', width=25, height=10, font=("Arial", 14), wrap="word")
+    atbildes_divi_ievade.place(x=350, y=535)
+
+    atbildes_tris_ievade = tk.Text(root, bg='crimson', width=25, height=10, font=("Arial", 14), wrap="word")
+    atbildes_tris_ievade.place(x=680, y=535)
+
+    tk.Button(root, width=38, height=4, text='ieprieksejais jautajums', bg='white', activebackground='light grey', command=ieprieksejais_jautajums).place(x=20, y=780)
+    tk.Button(root, width=38, height=4, text='dzest so jautajumu', bg='white', activebackground='light grey', command=dzest_jautajumu).place(x=350, y=780)
+    tk.Button(root, width=38, height=4, text='nakosais jautajums', bg='white', activebackground='light grey', command=nakosais_jautajums).place(x=680, y=780)
+    tk.Button(root, width=26, height=4, text='radit jaunu jautajumu', bg='white', activebackground='light grey', command=veidot_jaunu_jautajumu).place(x=1000, y=780)
+    tk.Button(root, width=26, height=4, text='sakt testu', bg='white', activebackground='light grey', command=sakt_testu).place(x=1250, y=780)
+
+editora_ui()
+
+def ievadit_tekstu_ievades():
+    jautajuma_ievade.delete("1.0", "end")
+    jautajuma_ievade.insert("1.0", matrix[atvertais_jautajums][0])
+
+    jautajuma_paskaidrojums.delete("1.0", "end")
+    jautajuma_paskaidrojums.insert("1.0", matrix[atvertais_jautajums][1])
+
+    atbildes_viens_ievade.delete("1.0", "end")
+    atbildes_viens_ievade.insert("1.0", matrix[atvertais_jautajums][2])
+
+    atbildes_divi_ievade.delete("1.0", "end")
+    atbildes_divi_ievade.insert("1.0", matrix[atvertais_jautajums][3])
+
+    atbildes_tris_ievade.delete("1.0", "end")
+    atbildes_tris_ievade.insert("1.0", matrix[atvertais_jautajums][4])
+
+ievadit_tekstu_ievades()
+#@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@------------------neaiztikt
+def save_matrix():
+    matrix[atvertais_jautajums] = [
+        jautajuma_ievade.get("1.0", "end").strip(),
+        jautajuma_paskaidrojums.get("1.0", "end").strip(),
+        atbildes_viens_ievade.get("1.0", "end").strip(),
+        atbildes_divi_ievade.get("1.0", "end").strip(),
+        atbildes_tris_ievade.get("1.0", "end").strip()
+    ]
+    with open("data.json", "w") as f:
+        json.dump(matrix, f, indent=4)
+
+#def debug(): # just for debugging
+#    print(atvertais_jautajums)
+
+#tk.Button(root, width=26, height=4, text='Saglabāt', bg='white',
+#          activebackground='light grey', command=debug).place(x=1500, y=780)
+
+#@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+#@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+#@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+
+def pariet_jautajumos():
+    clear_ui()
+    editora_ui()
+    ievadit_tekstu_ievades()
+
+def show_procentus():
+    percentage = (pareizi_atbildeti_jaut / atbildetu_uzd_daudzums) * 100
+    percentage = round(percentage, 2)
+    global izmantoti_paskaidrojumi
+    showinfo(title="Rezultāts", message=f"tu saņēmi:{percentage}% \n Izmantojot {izmantoti_paskaidrojumi} paskaidrojumus")
+
+def progress():
+    if atbildetu_uzd_daudzums == len(matrix):
+        show_procentus()
+        pariet_jautajumos()
+
+def show_info():
+    showinfo(title="Paskaidrojums", message=matrix[izvele][1])
+    global izmantoti_paskaidrojumi
+    izmantoti_paskaidrojumi += 1
+
+def izvietot_jaut():
+    global atbildets_matrix, izvele, izvietojums
+
+    if all(atbildets_matrix):
+        print("All questions answered!")
+        return
+
+    while True:
+        izvele_buffer = random.randint(0, len(matrix) - 1)
+        if atbildets_matrix[izvele_buffer] == 0:
+            izvele = izvele_buffer
+            atbildets_matrix[izvele_buffer] = 1
+            break
+
+    izvietojums = random.randint(2, 4)
+
+def ievietot_atbildes():
+    percentage = (pareizi_atbildeti_jaut / atbildetu_uzd_daudzums) * 100
+    percentage = round(percentage, 2)
+    izpildits.config(state="normal")
+    izpildits.delete("1.0", "end")
+    izpildits.insert("1.0", f"Uzdevums: {atbildetu_uzd_daudzums + 1} no {len(matrix)}  \n atbildets pareizi %: {percentage}")
+    izpildits.config(state="disabled")
+
+def izveleties_atbildes():
+    atbilde1.config(text=matrix[izvele][izvietojums])
+
+    jauns_izvietojums = random.randint(2, 4)
+    while jauns_izvietojums == izvietojums:
+        jauns_izvietojums = random.randint(2, 4)
+    atbilde2.config(text=matrix[izvele][jauns_izvietojums])
+
+    pedejais_izvietojums = random.randint(2, 4)
+    while pedejais_izvietojums in (izvietojums, jauns_izvietojums):
+        pedejais_izvietojums = random.randint(2, 4)
+    atbilde3.config(text=matrix[izvele][pedejais_izvietojums])
+
+#@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+def refresh_widgets():
+    jautajums.config(state="normal")
+    jautajums.delete("1.0", "end")
+    jautajums.insert("1.0", matrix[izvele][0])
+    jautajums.config(state="disabled")
+
+    progress()
+    izveleties_atbildes()
+    ievietot_atbildes()
+    #progress()
+
+def atbildets_1():
+    global atbildetu_uzd_daudzums
+    atbildetu_uzd_daudzums += 1
+    global atbilde1
+    if atbilde1['text'] == matrix[izvele][2]:
+        global pareizi_atbildeti_jaut
+        pareizi_atbildeti_jaut += 1
+    izvietot_jaut()
+    refresh_widgets()
+
+def atbildets_2():
+    global atbildetu_uzd_daudzums
+    atbildetu_uzd_daudzums += 1
+    global atbilde2
+    if atbilde2['text'] == matrix[izvele][2]:
+        global pareizi_atbildeti_jaut
+        pareizi_atbildeti_jaut += 1
+    izvietot_jaut()
+    refresh_widgets()
+
+def atbildets_3():
+    global atbilde3
+    if atbilde3['text'] == matrix[izvele][2]:
+        global pareizi_atbildeti_jaut
+        pareizi_atbildeti_jaut += 1
+    global atbildetu_uzd_daudzums
+    atbildetu_uzd_daudzums += 1
+    izvietot_jaut()
+    refresh_widgets()
+
+def testaUI():
+    global atbildetu_uzd_daudzums, atbildets_matrix, pareizi_atbildeti_jaut, izmantoti_paskaidrojumi
+    izmantoti_paskaidrojumi = 0
+    atbildets_matrix = [0] * len(matrix)
+    atbildetu_uzd_daudzums = 0
+    pareizi_atbildeti_jaut = 0
+
+    izvietot_jaut()
+    global atbilde1, atbilde2, atbilde3, jautajums, izpildits
+
+    veidot_jautajumu = tk.Button(root, width=13, height=6, text='veidot jautajumu', bg='white', activebackground='light grey', command=pariet_jautajumos)
+    veidot_jautajumu.place(x=20, y=80)
+
+    paskaidrojums = tk.Button(root, width=13, height=6, text='paskaidrojums', bg='white', activebackground='light grey', command=show_info)
+    paskaidrojums.place(x=1330, y=80)
+
+    jautajums = tk.Text(root, width=85, height=21, font=("Arial", 14), wrap="word")
+    jautajums.insert("1.0", matrix[izvele][0])
+    jautajums.config(state="disabled")
+    jautajums.place(x=200, y=80)
+
+    # Hard-coded button positions
+    atbilde1 = tk.Button(root, width=38, height=4, text='atbilde 1', bg='white', activebackground='light grey', command=atbildets_1)
+    atbilde1.place(x=220, y=650)  # first button, left
+
+    atbilde2 = tk.Button(root, width=38, height=4, text='atbilde 2', bg='white', activebackground='light grey', command=atbildets_2)
+    atbilde2.place(x=520, y=650)  # middle button
+
+    atbilde3 = tk.Button(root, width=38, height=4, text='atbilde 3', bg='white', activebackground='light grey', command=atbildets_3)
+    atbilde3.place(x=820, y=650)  # right button
+
+    izpildits = tk.Text(root, width=20, height=2, font=("Arial", 14), wrap="word")
+    izpildits.insert("1.0", f"Uzdevums: {atbildetu_uzd_daudzums + 1} no {len(matrix)}  \n atbildets pareizi %:")
+    izpildits.config(state="disabled")
+    izpildits.place(x=1220, y=235)
+
+    izveleties_atbildes()
+
+#@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+root.mainloop()
